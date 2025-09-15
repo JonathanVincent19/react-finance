@@ -1,15 +1,17 @@
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { useState } from 'react';
 
 const BUDGET_CATEGORIES = [
   { id: '1', title: 'Food & Drinks', budget: 'Rp 2.000.000', spent: 'Rp 1.200.000', icon: 'restaurant' },
   { id: '2', title: 'Transportation', budget: 'Rp 800.000', spent: 'Rp 400.000', icon: 'bus' },
   { id: '3', title: 'Shopping', budget: 'Rp 1.000.000', spent: 'Rp 750.000', icon: 'cart' },
-  { id: '4', title: 'Bills', budget: 'Rp 1.500.000', spent: 'Rp 1.500.000', icon: 'receipt' },
 ];
 
 export default function Budget() {
+  const [currentBudget, setCurrentBudget] = useState(5000000);
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -17,54 +19,76 @@ export default function Budget() {
           <Ionicons name="arrow-back" size={24} color="#000" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Budget</Text>
-        <TouchableOpacity onPress={() => {}}>
+        <TouchableOpacity onPress={() => { /* Handle Add Budget */ }}>
           <Ionicons name="add" size={24} color="#007AFF" />
         </TouchableOpacity>
       </View>
 
-      <ScrollView style={styles.content}>
-        <View style={styles.summary}>
-          <Text style={styles.summaryTitle}>Monthly Budget</Text>
-          <Text style={styles.summaryAmount}>Rp 5.300.000</Text>
-          <View style={styles.progressBar}>
-            <View style={[styles.progressFill, { width: '73%' }]} />
-          </View>
-          <Text style={styles.summarySpent}>Rp 3.850.000 spent</Text>
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        <View style={styles.budgetSummaryCard}>
+          <Text style={styles.summaryTitle}>Current Monthly Budget</Text>
+          <Text style={styles.summaryAmount}>Rp {currentBudget.toLocaleString('id-ID')}</Text>
+          <Text style={styles.summaryPeriod}>October 2023</Text>
         </View>
 
-        <Text style={styles.sectionTitle}>Budget Categories</Text>
-        {BUDGET_CATEGORIES.map((category) => (
-          <View key={category.id} style={styles.categoryItem}>
-            <View style={styles.categoryHeader}>
-              <View style={styles.categoryLeft}>
-                <View style={styles.categoryIcon}>
-                  <Ionicons name={category.icon as keyof typeof Ionicons.glyphMap} size={20} color="#007AFF" />
-                </View>
-                <Text style={styles.categoryTitle}>{category.title}</Text>
-              </View>
-              <TouchableOpacity>
-                <Ionicons name="ellipsis-horizontal" size={20} color="#666" />
-              </TouchableOpacity>
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Budget Categories</Text>
+        </View>
+
+        {/* Example Budget Categories (can be dynamic) */}
+        <View style={styles.categoryList}>
+          <View style={styles.categoryItem}>
+            <View style={styles.categoryIcon}>
+              <Ionicons name="fast-food" size={24} color="#FF9500" />
             </View>
-            
-            <View style={styles.budgetInfo}>
-              <Text style={styles.budgetAmount}>{category.budget}</Text>
-              <Text style={styles.spentAmount}>{category.spent}</Text>
+            <View style={styles.categoryInfo}>
+              <Text style={styles.categoryName}>Food & Drinks</Text>
+              <Text style={styles.categoryUsage}>Rp 800.000 / Rp 1.000.000</Text>
             </View>
-            
-            <View style={styles.progressBar}>
-              <View 
-                style={[
-                  styles.progressFill, 
-                  { 
-                    width: `${(parseInt(category.spent.replace(/[^0-9]/g, '')) / 
-                            parseInt(category.budget.replace(/[^0-9]/g, ''))) * 100}%` 
-                  }
-                ]} 
-              />
+            <View style={styles.categoryProgress}>
+              <View style={[styles.progressBar, { width: '80%' }]} />
             </View>
           </View>
-        ))}
+
+          <View style={styles.categoryItem}>
+            <View style={styles.categoryIcon}>
+              <Ionicons name="car" size={24} color="#34C759" />
+            </View>
+            <View style={styles.categoryInfo}>
+              <Text style={styles.categoryName}>Transportation</Text>
+              <Text style={styles.categoryUsage}>Rp 400.000 / Rp 500.000</Text>
+            </View>
+            <View style={styles.categoryProgress}>
+              <View style={[styles.progressBar, { width: '80%' }]} />
+            </View>
+          </View>
+
+          <View style={styles.categoryItem}>
+            <View style={styles.categoryIcon}>
+              <Ionicons name="home" size={24} color="#5856D6" />
+            </View>
+            <View style={styles.categoryInfo}>
+              <Text style={styles.categoryName}>Utilities</Text>
+              <Text style={styles.categoryUsage}>Rp 600.000 / Rp 800.000</Text>
+            </View>
+            <View style={styles.categoryProgress}>
+              <View style={[styles.progressBar, { width: '75%' }]} />
+            </View>
+          </View>
+
+          <View style={styles.categoryItem}>
+            <View style={styles.categoryIcon}>
+              <Ionicons name="shirt" size={24} color="#FF2D55" />
+            </View>
+            <View style={styles.categoryInfo}>
+              <Text style={styles.categoryName}>Shopping</Text>
+              <Text style={styles.categoryUsage}>Rp 1.200.000 / Rp 1.500.000</Text>
+            </View>
+            <View style={styles.categoryProgress}>
+              <View style={[styles.progressBar, { width: '80%' }]} />
+            </View>
+          </View>
+        </View>
       </ScrollView>
     </View>
   );
@@ -87,16 +111,21 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '600',
   },
-  content: {
-    flex: 1,
+  scrollContent: {
     padding: 20,
+    paddingBottom: 20,
   },
-  summary: {
+  budgetSummaryCard: {
     backgroundColor: '#007AFF',
     borderRadius: 16,
     padding: 20,
+    marginBottom: 20,
     alignItems: 'center',
-    marginBottom: 30,
+    shadowColor: '#007AFF',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 5,
   },
   summaryTitle: {
     fontSize: 14,
@@ -109,74 +138,70 @@ const styles = StyleSheet.create({
     color: '#fff',
     marginVertical: 8,
   },
-  summarySpent: {
+  summaryPeriod: {
     fontSize: 14,
     color: '#fff',
-    marginTop: 8,
+    opacity: 0.8,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 15,
   },
   sectionTitle: {
     fontSize: 18,
     fontWeight: '600',
-    marginBottom: 15,
   },
-  categoryItem: {
+  categoryList: {
     backgroundColor: '#fff',
-    borderRadius: 12,
+    borderRadius: 16,
     padding: 15,
-    marginBottom: 10,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
     shadowRadius: 3,
     elevation: 2,
   },
-  categoryHeader: {
+  categoryItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 15,
-  },
-  categoryLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    paddingVertical: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: '#f0f0f0',
   },
   categoryIcon: {
     width: 40,
     height: 40,
-    backgroundColor: '#f0f8ff',
     borderRadius: 12,
-    alignItems: 'center',
+    backgroundColor: '#f0f8ff',
     justifyContent: 'center',
-    marginRight: 12,
+    alignItems: 'center',
+    marginRight: 15,
   },
-  categoryTitle: {
+  categoryInfo: {
+    flex: 1,
+  },
+  categoryName: {
     fontSize: 16,
     fontWeight: '500',
     color: '#333',
   },
-  budgetInfo: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 8,
-  },
-  budgetAmount: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#007AFF',
-  },
-  spentAmount: {
-    fontSize: 14,
+  categoryUsage: {
+    fontSize: 12,
     color: '#666',
+    marginTop: 4,
   },
-  progressBar: {
-    height: 6,
-    backgroundColor: '#f0f0f0',
-    borderRadius: 3,
+  categoryProgress: {
+    width: 80,
+    height: 8,
+    backgroundColor: '#e0e0e0',
+    borderRadius: 4,
     overflow: 'hidden',
   },
-  progressFill: {
+  progressBar: {
     height: '100%',
     backgroundColor: '#007AFF',
-    borderRadius: 3,
+    borderRadius: 4,
   },
 }); 

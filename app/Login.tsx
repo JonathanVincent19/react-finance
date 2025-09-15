@@ -1,44 +1,87 @@
 import React, { useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, StyleSheet } from "react-native";
-import { useNavigation } from "@react-navigation/native";
-import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Image } from "react-native";
+import { router } from "expo-router";
+import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 
-// ✅ Definisikan tipe navigasi stack
-type RootStackParamList = {
-  Login: undefined;
-  Home: undefined;
+type UserRole = 'admin' | 'staff';
+
+interface User {
+  username: string;
+  password: string;
+  role: UserRole;
+  name: string;
+}
+
+// Define user roles and credentials
+const USERS: Record<UserRole, User> = {
+  admin: {
+    username: 'admin',
+    password: '123456',
+    role: 'admin',
+    name: 'Jonathan Vincent'
+  },
+  staff: {
+    username: 'staff',
+    password: 'staff123',
+    role: 'staff',
+    name: 'Staff Marco'
+  }
 };
-
-type NavigationProp = NativeStackNavigationProp<RootStackParamList, "Login">;
-
-// ✅ Set username & password yang kamu inginkan di sini
-const USERNAME = 'admin';
-const PASSWORD = '123456';
 
 const LoginScreen = () => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const navigation = useNavigation<NavigationProp>();
+  const [error, setError] = useState("");
 
-  const handleLogin = () => {
-    if (username === USERNAME && password === PASSWORD) {
-      navigation.navigate("Home");
-    } else {
-      alert("Username atau password salah");
+  const handleLogin = async () => {
+    setError("");
+    try {
+      const res = await fetch('https://backendreact-production-e680.up.railway.app/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        if (typeof window !== 'undefined') {
+          // Untuk web, redirect ke /home
+          window.location.href = `/home?userRole=${encodeURIComponent(data.role)}&userName=${encodeURIComponent(data.name)}`;
+        } else {
+          // Untuk mobile, tetap pakai router.replace
+          router.replace({
+            pathname: "/(app)/home",
+            params: {
+              userRole: data.role,
+              userName: data.name
+            }
+          });
+        }
+      } else {
+        setError(data.error || "Username atau password salah");
+      }
+    } catch (err) {
+      setError("Gagal terhubung ke server");
     }
   };
 
   return (
-    <View style={styles.container}>
+    <LinearGradient
+      colors={['#ADD8E6', '#87CEEB', '#6495ED']}
+      style={styles.gradientBackground}
+    >
       <View style={styles.card}>
-        <Text style={styles.title}>LOGIN</Text>
+        <Image source={require('../assets/images/LOGO-2.png')} style={styles.logo} resizeMode="contain" />
 
         <Text style={styles.label}>Username</Text>
         <TextInput
           style={styles.input}
           placeholder="Enter username"
           value={username}
-          onChangeText={setUsername}
+          onChangeText={(text) => {
+            setUsername(text);
+            setError(""); // Clear error when typing
+          }}
           autoCapitalize="none"
         />
 
@@ -47,15 +90,20 @@ const LoginScreen = () => {
           style={styles.input}
           placeholder="Password"
           value={password}
-          onChangeText={setPassword}
+          onChangeText={(text) => {
+            setPassword(text);
+            setError(""); // Clear error when typing
+          }}
           secureTextEntry
         />
+
+        {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
         <TouchableOpacity style={styles.button} onPress={handleLogin}>
           <Text style={styles.buttonText}>Login</Text>
         </TouchableOpacity>
       </View>
-    </View>
+    </LinearGradient>
   );
 };
 
@@ -78,6 +126,17 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 5,
   },
+  gradientBackground: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  logo: {
+    width: 150,
+    height: 150,
+    marginBottom: 16,
+    alignSelf: 'center',
+  },
   title: {
     fontSize: 24,
     fontWeight: "700",
@@ -98,14 +157,23 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
   },
   button: {
-    backgroundColor: "#2563eb",
-    paddingVertical: 12,
+    width: '100%',
+    height: 48,
+    backgroundColor: "#1b3a4f",
     borderRadius: 8,
     alignItems: "center",
+    justifyContent: "center",
+    marginTop: 8,
   },
   buttonText: {
     color: "#fff",
     fontWeight: "600",
     fontSize: 16,
   },
+  errorText: {
+    color: "#dc2626",
+    fontSize: 14,
+    marginBottom: 16,
+    textAlign: "center",
+  }
 });

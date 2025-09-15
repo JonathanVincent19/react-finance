@@ -24,12 +24,26 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }} onLayout={onLayoutRootView}>
-      <Stack
-        screenOptions={{
+      <Stack>
+        <Stack.Screen 
+          name="index"
+          options={{
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen 
+          name="Login"
+          options={{
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen 
+          name="(app)"
+          options={{
           headerShown: false,
-          gestureEnabled: false,
         }}
       />
+      </Stack>
     </GestureHandlerRootView>
   );
 } 
